@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>AHP 互動說明</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#F5F1EC;--card:#FFFDFA;--ac:#A8706A;--ac2:#F2D6CF;--tx:#4A4846;--ln:#D9D3CB;--sub:#8A8580;--ok:#7E9A86;--bad:#B5544B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans CJK TC","Noto Sans TC",sans-serif;font-size:18px}
+header{padding:18px 36px 8px;display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--ln)}
+header h1{margin:0;font-size:28px;letter-spacing:2px}
+header span{color:var(--sub);font-size:16px}
+nav{display:flex;gap:10px;padding:14px 36px}
+nav button{font:inherit;font-size:17px;padding:8px 20px;border:1.5px solid var(--ac);background:var(--card);color:var(--ac);border-radius:22px;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff}
+.step{display:none;padding:6px 36px 30px}
+.step.on{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px 22px}
+h2{font-size:21px;margin:0 0 10px;color:var(--ac)}
+.hint{color:var(--sub);font-size:15px;margin:4px 0 10px}
+select{font:inherit;font-size:17px;padding:4px 8px;border:1px solid var(--ln);border-radius:6px;background:#fff;color:var(--tx)}
+.scale{display:flex;align-items:center;gap:4px;margin:16px 0 6px}
+.scale .nm{width:76px;font-weight:bold;text-align:center;font-size:17px}
+.scale label{display:flex;flex-direction:column;align-items:center;font-size:14px;cursor:pointer;width:30px}
+.scale input{width:18px;height:18px;accent-color:var(--ac);cursor:pointer;margin:0 0 3px}
+.scale label.mid{color:var(--ac);font-weight:bold}
+.arrow{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:0 80px}
+table.m{border-collapse:collapse;margin-top:6px}
+table.m th,table.m td{border:1px solid var(--ln);width:58px;height:40px;text-align:center;font-size:16px}
+table.m th{background:#EFE9E2;font-weight:normal}
+table.m td.diag{color:#B8B2AB}
+table.m td.hi{background:var(--ac2);color:var(--ac);font-weight:bold;outline:2px solid var(--ac);outline-offset:-2px;transition:.3s}
+table.m td.fill{color:var(--tx)}
+table.m td.empty{color:#CFC9C2}
+.explain{margin-top:14px;font-size:17px;line-height:1.7}
+.explain b{color:var(--ac)}
+.btn{font:inherit;font-size:16px;padding:7px 16px;border:none;background:var(--ac);color:#fff;border-radius:8px;cursor:pointer;margin-right:8px}
+.btn.g{background:#fff;color:var(--ac);border:1.5px solid var(--ac)}
+.bars .row{display:flex;align-items:center;margin:7px 0}
+.bars .lb{width:64px;font-size:16px}
+.bars .tr{flex:1;height:24px;background:#EFE9E2;border-radius:4px;overflow:hidden}
+.bars .br{height:100%;background:var(--ac);width:0;transition:width 1.2s ease}
+.bars .v{width:66px;text-align:right;font-size:16px}
+table.c{border-collapse:collapse;width:100%;font-size:15px}
+table.c td,table.c th{border-bottom:1px solid var(--ln);padding:5px 6px;text-align:center}
+table.c th{color:var(--sub);font-weight:normal}
+.formula{background:#FBF4E6;border:1px solid #EADBC0;border-radius:8px;padding:8px 12px;font-size:16px;margin:8px 0}
+.tri{display:flex;flex-direction:column;gap:14px}
+.sl{display:flex;align-items:center;gap:10px;font-size:17px}
+.sl input[type=range]{flex:1;accent-color:var(--ac)}
+.sl .val{width:50px;font-weight:bold;color:var(--ac);text-align:center}
+.gauge{margin-top:10px}
+.gbar{position:relative;height:30px;background:linear-gradient(90deg,#DCE6DE 0,#DCE6DE 33.3%,#F3DCD8 33.3%,#F3DCD8 100%);border-radius:6px}
+.gline{position:absolute;left:33.3%;top:-6px;bottom:-6px;border-left:2px dashed var(--tx)}
+.gneedle{position:absolute;top:-4px;width:6px;height:38px;background:var(--tx);border-radius:3px;transition:left .5s;transform:translateX(-3px)}
+.gl{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:4px}
+.verdict{font-size:24px;font-weight:bold;margin-top:10px}
+.big{font-size:40px;font-weight:bold;color:var(--ac)}
+.foot{color:var(--sub);font-size:13px;padding:0 36px 16px}
+</style></head><body>
+<header><h1>層級分析法（AHP）互動說明</h1><span>步驟一～三以專家 5 號實際填答為例；步驟四為 7 位有效專家群體結果</span></header>
+<nav>
+<button data-s="1" class="on">步驟一　問卷勾選 → 填進矩陣</button>
+<button data-s="2">步驟二　矩陣 → 算出權重</button>
+<button data-s="3">步驟三　一致性檢定（C.R.）</button>
+<button data-s="4">步驟四　敏感度分析</button>
+</nav>
+
+<!-- STEP 1 -->
+<section class="step on" id="s1"><div class="grid">
+<div class="card">
+<h2>① 專家在問卷上勾一題</h2>
+<div>題目：<select id="pair"></select></div>
+<div class="hint">點下面任一個圈圈，看看矩陣會怎麼變</div>
+<div class="scale" id="scale"></div>
+<div class="arrow"><span>← 左邊比較重要</span><span>同等</span><span>右邊比較重要 →</span></div>
+<div class="explain" id="ex1"></div>
+<div style="margin-top:14px"><button class="btn" id="fillall">一鍵填完 21 題（專家 5 的答案）</button><button class="btn g" id="clear">清空</button></div>
+</div>
+<div class="card">
+<h2>② 自動填進 7×7 矩陣</h2>
+<div class="hint">讀法：<b style="color:var(--ac)">列 比 欄</b>，左邊項目在「列」、右邊項目在「欄」</div>
+<table class="m" id="m1"></table>
+<div class="hint" id="cnt" style="margin-top:8px"></div>
+</div>
+</div></section>
+
+<!-- STEP 2 -->
+<section class="step" id="s2"><div class="grid">
+<div class="card">
+<h2>① 每一列連乘，再開 7 次方根</h2>
+<div class="formula">列向量幾何平均法：w<sub>i</sub> ＝（第 i 列 7 個數連乘）<sup>1/7</sup>，再除以總和，讓加起來＝100%</div>
+<table class="c" id="calc"></table>
+<div class="hint">白話：一項準則「贏別人越多、越大」，連乘就越大，權重就越高</div>
+</div>
+<div class="card">
+<h2>② 得到 7 項準則的權重</h2>
+<div class="bars" id="bars"></div>
+<div style="margin-top:12px"><button class="btn" id="replay">重新播放</button></div>
+<div class="explain">專家 5 認為 <b>防水抗滲漏可靠性</b> 最重要，權重約 <b>58%</b>。</div>
+</div>
+</div></section>
+
+<!-- STEP 3 -->
+<section class="step" id="s3"><div class="grid">
+<div class="card">
+<h2>① 三項準則的小例子</h2>
+<div class="hint">先只拿 3 項，比較好看出「有沒有自相矛盾」</div>
+<div class="tri">
+<div class="sl"><span style="width:150px">成本 比 介面</span><input type="range" id="ab" min="0" max="8" value="1"><span class="val" id="abv"></span></div>
+<div class="sl"><span style="width:150px">介面 比 客變</span><input type="range" id="bc" min="0" max="8" value="2"><span class="val" id="bcv"></span></div>
+<div class="sl"><span style="width:150px">成本 比 客變</span><input type="range" id="ac" min="0" max="8" value="5"><span class="val" id="acv"></span></div>
+</div>
+<div class="explain" id="ex3"></div>
+<div style="margin-top:6px"><button class="btn" id="good">合理的填法</button><button class="btn g" id="bad">矛盾的填法</button></div>
+</div>
+<div class="card">
+<h2>② C.R. 一致性比率</h2>
+<div class="formula">C.I. ＝（λ<sub>max</sub> − n）÷（n − 1）　　C.R. ＝ C.I. ÷ R.I.<br>R.I. 是「亂填」的平均矛盾程度（n=3 時 R.I.＝0.58；n=7 時 R.I.＝1.32）</div>
+<div class="hint">白話：拿專家的「矛盾程度」跟「亂填」比，C.R. ≤ 0.1（矛盾不到亂填的一成）才算有效</div>
+<div style="display:flex;gap:30px;align-items:baseline;margin-top:6px"><div>λ<sub>max</sub> <span id="lm" style="font-weight:bold"></span></div><div>C.R. <span class="big" id="crv"></span></div></div>
+<div class="gauge"><div class="gbar"><div class="gline"></div><div class="gneedle" id="needle"></div></div>
+<div class="gl" style="position:relative;height:18px"><span style="position:absolute;left:0">0</span><span style="position:absolute;left:33.3%;transform:translateX(-50%)">0.1 合格線</span><span style="position:absolute;right:0">0.3 以上</span></div></div>
+<div class="verdict" id="verdict"></div>
+<div class="explain" style="font-size:15px">對照：專家 5 的 7×7 矩陣 C.R.＝0.071，合格；本研究 40 份中有 7 份合格（17.5%）。</div>
+</div>
+</div></section>
+
+<!-- STEP 4 -->
+<section class="step" id="s4"><div class="grid" style="grid-template-columns:1fr 1.25fr">
+<div class="card">
+<h2>① 如果某項準則變得更重要？</h2>
+<div>準則：<select id="crit"></select></div>
+<div class="sl" style="margin-top:14px"><span style="width:90px">權重</span><input type="range" id="wk" min="0" max="100" step="0.5"><span class="val" id="wkv" style="width:70px"></span></div>
+<div class="hint">拉動滑桿，其他 6 項準則按原比例縮小，總和仍是 100%</div>
+<table class="c" id="wt"></table>
+</div>
+<div class="card">
+<h2>② 甲乙方案得分跟著變</h2>
+<div style="display:flex;gap:40px;align-items:baseline">
+<div>甲 整體衛浴 <span class="big" id="sa" style="color:#A8706A"></span></div>
+<div>乙 傳統衛浴 <span class="big" id="sb" style="color:#8C9AA6"></span></div></div>
+<svg id="chart" width="100%" viewBox="0 0 640 300" style="margin-top:6px"></svg>
+<div class="explain" id="ex4"></div>
+</div>
+</div></section>
+<div class="foot">依據：阮怡凱，《7 AHP決策方法》講義，第 28–31 頁（權重計算）、第 33–34 頁（C.I.／C.R.）、第 50 頁（列向量幾何平均法）；第 60、65 頁（方案綜合得分）。</div>
+
+<script>
+const N=['工期','成本','介面','防水','客變','檢修','產品'];
+const FULL=['施工與工期管理','營建成本與財務效益','介面整合與施工精度','防水抗滲漏可靠性','客變與外觀多樣性','管線檢修便利性','產品規劃與市場銷售'];
+const E5=[[1,1/5,1/3,1/9,1/5,1/6,1],[5,1,1,1/9,3,1,1],[3,1,1,1/9,1,1,1],[9,9,9,1,9,9,9],[5,1/3,1,1/9,1,1,1],[6,1,1,1/9,1,1,1],[1,1,1,1/9,1,1,1]];
+const fr=v=>v>=1?String(Math.round(v)):'1/'+Math.round(1/v);
+const SC=[9,8,7,6,5,4,3,2,1,1/2,1/3,1/4,1/5,1/6,1/7,1/8,1/9];
+// step tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+function go(s){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',+b.dataset.s==s));document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('on',i+1==s));if(s==2)playBars();}
+// STEP1
+let M=N.map((_,i)=>N.map((_,j)=>i==j?1:null));let hi=[];
+const pairs=[];for(let i=0;i<7;i++)for(let j=i+1;j<7;j++)pairs.push([i,j]);
+const sel=document.getElementById('pair');
+pairs.forEach(([i,j],k)=>{const o=document.createElement('option');o.value=k;o.textContent=`第${k+1}題　${FULL[i]}　vs　${FULL[j]}`;sel.appendChild(o)});
+function drawScale(){const [i,j]=pairs[sel.value];const s=document.getElementById('scale');s.innerHTML='';
+ const l=document.createElement('div');l.className='nm';l.textContent=N[i];s.appendChild(l);
+ SC.forEach((v,k)=>{const lab=document.createElement('label');if(k==8)lab.className='mid';
+  const inp=document.createElement('input');inp.type='radio';inp.name='sc';inp.checked=M[i][j]!==null&&Math.abs(M[i][j]-v)<1e-9;
+  inp.onchange=()=>pick(i,j,v);lab.appendChild(inp);
+  const t=document.createElement('span');t.textContent=k<8?SC[k]:k==8?1:Math.round(1/v);lab.appendChild(t);s.appendChild(lab)});
+ const r=document.createElement('div');r.className='nm';r.textContent=N[j];s.appendChild(r);}
+function pick(i,j,v){M[i][j]=v;M[j][i]=1/v;hi=[[i,j],[j,i]];drawM();explain(i,j,v);}
+function explain(i,j,v){const e=document.getElementById('ex1');
+ if(v==1){e.innerHTML=`勾「同等」：<b>${N[i]}列×${N[j]}欄</b> 和 <b>${N[j]}列×${N[i]}欄</b> 兩格都填 <b>1</b>。`;return}
+ const big=v>1?i:j,sm=v>1?j:i,n=Math.round(v>1?v:1/v);
+ e.innerHTML=`勾「${v>1?'左':'右'} ${n}」＝ <b>${N[big]}</b> 比 <b>${N[sm]}</b> 重要 ${n} 倍<br>
+ ① <b>${N[i]}列 × ${N[j]}欄</b> → 填 <b>${fr(v)}</b><br>② 對稱格 <b>${N[j]}列 × ${N[i]}欄</b> → 自動填 <b>${fr(1/v)}</b><br>
+ <span style="color:var(--sub)">就像甲的存款是乙的 ${n} 倍，乙就是甲的 1/${n}；反過來看，數字就倒過來。</span>`;}
+function drawM(){const t=document.getElementById('m1');let h='<tr><th>列＼欄</th>'+N.map(n=>`<th>${n}</th>`).join('')+'</tr>';
+ for(let i=0;i<7;i++){h+=`<tr><th>${N[i]}</th>`;for(let j=0;j<7;j++){const v=M[i][j];const isH=hi.some(([a,b])=>a==i&&b==j);
+  h+=`<td class="${i==j?'diag':isH?'hi':v===null?'empty':'fill'}">${v===null?'·':fr(v)}</td>`}h+='</tr>'}
+ t.innerHTML=h;let c=0;pairs.forEach(([i,j])=>{if(M[i][j]!==null)c++});document.getElementById('cnt').textContent=`已填 ${c}／21 題（對角線自己比自己，一律是 1）`;}
+sel.onchange=()=>{drawScale();const [i,j]=pairs[sel.value];hi=[[i,j],[j,i]];drawM();if(M[i][j]!==null)explain(i,j,M[i][j]);else document.getElementById('ex1').innerHTML='';};
+document.getElementById('fillall').onclick=()=>{let k=0;hi=[];const t=setInterval(()=>{if(k>=21){clearInterval(t);return}const [i,j]=pairs[k];M[i][j]=E5[i][j];M[j][i]=E5[j][i];hi=[[i,j],[j,i]];sel.value=k;drawScale();drawM();explain(i,j,E5[i][j]);k++},250)};
+document.getElementById('clear').onclick=()=>{M=N.map((_,i)=>N.map((_,j)=>i==j?1:null));hi=[];drawScale();drawM();document.getElementById('ex1').innerHTML=''};
+// STEP2
+function gm(A){const g=A.map(r=>Math.pow(r.reduce((a,b)=>a*b,1),1/A.length));const s=g.reduce((a,b)=>a+b);return{g,w:g.map(x=>x/s)}}
+const R=gm(E5);
+document.getElementById('calc').innerHTML='<tr><th>準則</th><th>該列 7 數連乘</th><th>開 7 次方</th><th>÷ 總和 ＝ 權重</th></tr>'+
+ N.map((n,i)=>{const p=E5[i].reduce((a,b)=>a*b,1);return `<tr><td>${n}</td><td>${p<0.01?p.toExponential(2):p.toFixed(p<1?4:1)}</td><td>${R.g[i].toFixed(3)}</td><td><b>${(R.w[i]*100).toFixed(1)}%</b></td></tr>`}).join('')+
+ `<tr><td>合計</td><td></td><td>${R.g.reduce((a,b)=>a+b).toFixed(3)}</td><td>100%</td></tr>`;
+const bars=document.getElementById('bars');
+bars.innerHTML=N.map((n,i)=>`<div class="row"><span class="lb">${n}</span><div class="tr"><div class="br" id="b${i}"></div></div><span class="v">${(R.w[i]*100).toFixed(1)}%</span></div>`).join('');
+function playBars(){N.forEach((_,i)=>document.getElementById('b'+i).style.width='0');setTimeout(()=>N.forEach((_,i)=>document.getElementById('b'+i).style.width=(R.w[i]/0.6*100)+'%'),60)}
+document.getElementById('replay').onclick=playBars;
+// STEP3
+const S9=[1,2,3,4,5,6,7,8,9];
+function lmax(A){const {w}=gm(A);const Aw=A.map(r=>r.reduce((s,a,j)=>s+a*w[j],0));return Aw.reduce((s,x,i)=>s+x/w[i],0)/A.length}
+function upd3(){const a=S9[ab.value],b=S9[bc.value],c=S9[ac.value];abv.textContent=a;bcv.textContent=b;acv.textContent=c;
+ const A=[[1,a,c],[1/a,1,b],[1/c,1/b,1]];const l=lmax(A);const cr=((l-3)/2)/0.58;
+ lm.textContent=l.toFixed(3);crv.textContent=cr.toFixed(3);needle.style.left=Math.min(cr/0.3,1)*100+'%';
+ const ok=cr<=0.1;verdict.textContent=ok?'✓ 一致，問卷有效':'✗ 前後矛盾，問卷無效';verdict.style.color=ok?'var(--ok)':'var(--bad)';crv.style.color=ok?'var(--ok)':'var(--bad)';
+ ex3.innerHTML=`成本是介面的 <b>${a}</b> 倍，介面是客變的 <b>${b}</b> 倍<br>→ 照理成本應該是客變的 ${a}×${b}＝<b>${a*b}</b> 倍左右（最多到 9）<br>專家實際填了 <b>${c}</b> 倍，${Math.abs(Math.log(c/Math.min(a*b,9)))<0.5?'差不多，合理':'<b style="color:var(--bad)">差很多，自相矛盾</b>'}`;}
+[ab,bc,ac].forEach(e=>e.oninput=upd3);
+good.onclick=()=>{ab.value=1;bc.value=2;ac.value=5;upd3()};
+bad.onclick=()=>{ab.value=1;bc.value=2;ac.value=0;upd3()};
+
+// STEP4
+const GW=[0.07625,0.11095,0.14305,0.33670,0.07564,0.15542,0.10199];const PA=[0.7656,0.6327,0.6999,0.7614,0.2826,0.6243,0.5481];
+const crit=document.getElementById('crit');FULL.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;crit.appendChild(o)});crit.value=4;
+function wset(k,x){const r=1-GW[k];return GW.map((w,i)=>i==k?x:w*(1-x)/r)}
+function scA(k,x){return wset(k,x).reduce((s,w,i)=>s+w*PA[i],0)}
+function flip(k){let p=null;for(let i=0;i<1000;i++){const a=scA(k,i/1000)-.5,b=scA(k,(i+1)/1000)-.5;if(a*b<=0){p=(i+.5)/1000;break}}return p}
+function upd4(){const k=+crit.value,x=wk.value/100;wkv.textContent=(x*100).toFixed(1)+'%';const W=wset(k,x);const a=scA(k,x);
+ sa.textContent=(a*100).toFixed(1)+'%';sb.textContent=((1-a)*100).toFixed(1)+'%';
+ wt.innerHTML='<tr><th>準則</th><th>原權重</th><th>調整後</th><th>這項甲贏乙？</th></tr>'+N.map((n,i)=>`<tr style="${i==k?'background:#F2D6CF;font-weight:bold':''}"><td>${n}</td><td>${(GW[i]*100).toFixed(1)}%</td><td>${(W[i]*100).toFixed(1)}%</td><td>${PA[i]>.5?'甲 '+(PA[i]*100).toFixed(0)+'%':'<b style="color:#6F8291">乙 '+((1-PA[i])*100).toFixed(0)+'%</b>'}</td></tr>`).join('');
+ const L=60,R=620,T=20,B=250,X=v=>L+(R-L)*v,Y=v=>B-(B-T)*v;let h='';
+ for(let v=0;v<=1.001;v+=.25){h+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E6E0D8"/><text x="${L-8}" y="${Y(v)+5}" font-size="13" text-anchor="end" fill="#8A8580">${v*100}%</text>`}
+ for(let v=0;v<=1.001;v+=.2)h+=`<text x="${X(v)}" y="${B+20}" font-size="13" text-anchor="middle" fill="#8A8580">${Math.round(v*100)}%</text>`;
+ h+=`<text x="${(L+R)/2}" y="${B+42}" font-size="14" text-anchor="middle" fill="#4A4846">${FULL[k]} 的權重</text>`;
+ let pA='',pB='';for(let i=0;i<=100;i++){const v=scA(k,i/100);pA+=(i?'L':'M')+X(i/100)+','+Y(v);pB+=(i?'L':'M')+X(i/100)+','+Y(1-v)}
+ h+=`<path d="${pA}" fill="none" stroke="#A8706A" stroke-width="3"/><path d="${pB}" fill="none" stroke="#8C9AA6" stroke-width="3"/>`;
+ h+=`<line x1="${X(GW[k])}" x2="${X(GW[k])}" y1="${T}" y2="${B}" stroke="#4A4846" stroke-dasharray="3 4"/><text x="${X(GW[k])+4}" y="${T+12}" font-size="12" fill="#4A4846">目前 ${(GW[k]*100).toFixed(1)}%</text>`;
+ const f=flip(k);if(f!==null)h+=`<circle cx="${X(f)}" cy="${Y(.5)}" r="7" fill="#B5544B"/><text x="${X(f)-6}" y="${Y(.5)+28}" text-anchor="end" font-size="14" font-weight="bold" fill="#B5544B">翻轉點 ${(f*100).toFixed(1)}%</text>`;
+ h+=`<line x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${B}" stroke="#A8706A" stroke-width="2"/><circle cx="${X(x)}" cy="${Y(a)}" r="6" fill="#A8706A"/><circle cx="${X(x)}" cy="${Y(1-a)}" r="6" fill="#8C9AA6"/>`;
+ chart.innerHTML=h;
+ ex4.innerHTML=f===null?`「${FULL[k]}」這一項甲方案本身就贏乙（${(PA[k]*100).toFixed(0)}%），所以權重從 0 拉到 100%，甲都<b>不會被翻轉</b>。`:
+ `要讓乙方案反超，「${FULL[k]}」的權重要從 ${(GW[k]*100).toFixed(1)}% 拉到 <b>${(f*100).toFixed(1)}%</b>（約 ${(f/GW[k]).toFixed(1)} 倍）。${a>=.5?'目前甲仍領先。':'<b style="color:#B5544B">現在乙方案勝出！</b>'}<br><span style="color:var(--sub)">7 項準則中，只有「客變」是乙贏；它要放大約 6 倍才會翻轉，所以結論穩健。</span>`;}
+crit.onchange=()=>{wk.value=GW[crit.value]*100;upd4()};wk.oninput=upd4;wk.value=GW[4]*100;upd4();
+// init + URL params for preview
+drawScale();drawM();upd3();
+const q=new URLSearchParams(location.search);
+if(q.get('demo')=='1'){sel.value=0;drawScale();pick(0,1,1/5);drawScale();}
+if(q.get('full')=='1'){pairs.forEach(([i,j])=>{M[i][j]=E5[i][j];M[j][i]=E5[j][i]});hi=[[1,0],[0,1]];sel.value=0;drawScale();drawM();explain(0,1,E5[0][1]);}
+if(q.get('bad')=='1')bad.onclick();
+if(q.get('w')){wk.value=q.get('w');upd4();}
+if(q.get('c')){crit.value=q.get('c');crit.onchange();}
+if(q.get('s')){const s=+q.get('s');go(s);if(s==2)N.forEach((_,i)=>{const b=document.getElementById('b'+i);b.style.transition='none';b.style.width=(R.w[i]/0.6*100)+'%'})}
+</script></body></html>
