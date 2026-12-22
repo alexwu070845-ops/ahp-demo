@@ -5,14 +5,14 @@
 <style>
 :root{--bg:#F5F1EC;--card:#FFFDFA;--ac:#A8706A;--ac2:#F2D6CF;--tx:#4A4846;--ln:#D9D3CB;--sub:#8A8580;--ok:#7E9A86;--bad:#B5544B}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans CJK TC","Noto Sans TC",sans-serif;font-size:18px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans CJK TC","Noto Sans TC",sans-serif;font-size:14px}
 header{padding:18px 36px 8px;display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--ln)}
 header h1{margin:0;font-size:28px;letter-spacing:2px}
 header span{color:var(--sub);font-size:16px}
 nav{display:flex;gap:10px;padding:14px 36px}
 nav button{font:inherit;font-size:17px;padding:8px 20px;border:1.5px solid var(--ac);background:var(--card);color:var(--ac);border-radius:22px;cursor:pointer}
 nav button.on{background:var(--ac);color:#fff}
-.step{display:none;padding:6px 36px 30px}
+.step{display:none;padding:6px 14px 16px}
 .step.on{display:block}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px 22px}
@@ -24,9 +24,10 @@ select{font:inherit;font-size:17px;padding:4px 8px;border:1px solid var(--ln);bo
 .scale label{display:flex;flex-direction:column;align-items:center;font-size:14px;cursor:pointer;width:30px}
 .scale input{width:18px;height:18px;accent-color:var(--ac);cursor:pointer;margin:0 0 3px}
 .scale label.mid{color:var(--ac);font-weight:bold}
-.arrow{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:0 80px}
+.arrow{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:0 16px}
 table.m{border-collapse:collapse;margin-top:6px}
-table.m th,table.m td{border:1px solid var(--ln);width:58px;height:40px;text-align:center;font-size:16px}
+table.m th,table.m td{border:1px solid var(--ln);width:38px;height:30px;text-align:center;font-size:12px}
+table.m{width:100%;max-width:100%;table-layout:fixed}
 table.m th{background:#EFE9E2;font-weight:normal}
 table.m td.diag{color:#B8B2AB}
 table.m td.hi{background:var(--ac2);color:var(--ac);font-weight:bold;outline:2px solid var(--ac);outline-offset:-2px;transition:.3s}
